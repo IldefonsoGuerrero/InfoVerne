@@ -1,0 +1,46 @@
+<ion-list lines="none" class="menu-list">
+  @if (auth.session(); as user) {
+    <ion-menu-toggle autoHide="false">
+      <ion-item routerLink="/tabs/profile" button detail="false" class="user-item">
+        <ion-avatar slot="start"><div class="avatar-initials">{{ user.name | initials }}</div></ion-avatar>
+        <ion-label>
+          <h2>{{ user.name }}</h2>
+          <p>{{ user.email }}</p>
+        </ion-label>
+      </ion-item>
+    </ion-menu-toggle>
+  } @else {
+    <ion-menu-toggle autoHide="false">
+      <ion-item routerLink="/login" button detail="true">
+        <ion-icon slot="start" name="log-in-outline" color="primary"></ion-icon>
+        <ion-label>Iniciar sesión</ion-label>
+      </ion-item>
+    </ion-menu-toggle>
+  }
+
+  @for (opc of menu; track opc.link) {
+    <ion-menu-toggle autoHide="false">
+      <ion-item [routerLink]="opc.link" routerLinkActive="selected" button detail="false" routerDirection="root">
+        <ion-icon slot="start" [name]="opc.icon"></ion-icon>
+        <ion-label>{{ opc.name }}</ion-label>
+        @if (opc.link === '/tabs/notifications' && notifications.unreadCount() > 0) {
+          <ion-badge slot="end" color="tertiary">{{ notifications.unreadCount() }}</ion-badge>
+        }
+      </ion-item>
+    </ion-menu-toggle>
+  }
+
+  <ion-item>
+    <ion-icon slot="start" name="moon-outline"></ion-icon>
+    <ion-toggle [checked]="settings.darkMode()" (ionChange)="onDarkChange($any($event))" justify="space-between">Modo oscuro</ion-toggle>
+  </ion-item>
+
+  @if (auth.isLogged()) {
+    <ion-menu-toggle autoHide="false">
+      <ion-item button detail="false" (click)="logout()">
+        <ion-icon slot="start" name="log-out-outline" color="danger"></ion-icon>
+        <ion-label color="danger">Cerrar sesión</ion-label>
+      </ion-item>
+    </ion-menu-toggle>
+  }
+</ion-list>

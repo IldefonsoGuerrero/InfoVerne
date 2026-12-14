@@ -1,0 +1,76 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.article-card {
+  margin: 8px 0;
+  height: calc(100% - 16px);
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+
+  img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: var(--ion-color-light);
+  }
+
+  &.featured img {
+    aspect-ratio: 21 / 9;
+  }
+
+  ion-card-title {
+    font-size: 1.15rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+
+  &.featured ion-card-title {
+    font-size: 1.6rem;
+  }
+
+  ion-card-subtitle {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+
+  ion-chip {
+    margin: 0 4px 0 -4px;
+  }
+
+  .meta {
+    font-size: 0.75rem;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  ion-card-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .summary {
+    margin: 0 0 8px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .footer {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .author {
+    font-size: 0.8rem;
+    color: var(--ion-color-medium);
+  }
+}
