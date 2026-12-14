@@ -1,0 +1,72 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button menu="main"></ion-menu-button>
+    </ion-buttons>
+    <ion-title>
+      Avisos
+      @if (service.unreadCount() > 0) {
+        <ion-badge color="tertiary" class="title-badge">{{ service.unreadCount() }}</ion-badge>
+      }
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="markAll()" [disabled]="!service.unreadCount()" aria-label="Marcar todo como leído">
+        <ion-icon slot="icon-only" name="checkmark-done-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="clear()" [disabled]="!service.items().length" color="danger" aria-label="Borrar todo">
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page-container">
+    @if (service.items().length) {
+      <ion-list>
+        <ion-list-header><ion-label>Más recientes</ion-label></ion-list-header>
+        @for (n of service.items(); track n.id) {
+          <ion-item-sliding #sliding>
+            <ion-item-options side="start">
+              <ion-item-option color="primary" (click)="toggleRead(sliding, n)">
+                <ion-icon slot="top" [name]="n.read ? 'mail-outline' : 'mail-open-outline'"></ion-icon>
+                {{ n.read ? 'No leído' : 'Leído' }}
+              </ion-item-option>
+            </ion-item-options>
+
+            <ion-item button [detail]="!!n.articleId" (click)="open(n)" [class.unread]="!n.read">
+              <ion-icon slot="start" [name]="iconOf(n.type)" [color]="colorOf(n.type)"></ion-icon>
+              <ion-label class="ion-text-wrap">
+                <h2>{{ n.title }}</h2>
+                <p>{{ n.message }}</p>
+                <ion-note>{{ n.date | timeAgo }}</ion-note>
+              </ion-label>
+              @if (!n.read) {
+                <ion-badge slot="end" color="tertiary">Nuevo</ion-badge>
+              }
+            </ion-item>
+
+            <ion-item-options side="end">
+              <ion-item-option color="danger" expandable (click)="remove(sliding, n)">
+                <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+              </ion-item-option>
+            </ion-item-options>
+          </ion-item-sliding>
+        }
+      </ion-list>
+    } @else {
+      <div class="empty-state">
+        <ion-icon name="notifications-outline"></ion-icon>
+        <h2>No tienes avisos</h2>
+        <p>Cuando haya noticias de última hora o nuevos artículos, los verás aquí.</p>
+      </div>
+    }
+
+    <div class="ion-text-center ion-padding">
+      <ion-button fill="outline" size="small" (click)="simulate()">
+        <ion-icon slot="start" name="flash"></ion-icon>
+        Simular aviso de última hora
+      </ion-button>
+    </div>
+  </div>
+</ion-content>

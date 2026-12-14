@@ -1,0 +1,16 @@
+.title-badge {
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+ion-item.unread {
+  --background: rgba(var(--ion-color-tertiary-rgb), 0.08);
+
+  h2 {
+    font-weight: 700;
+  }
+}
+
+ion-note {
+  font-size: 0.75rem;
+}

@@ -1,0 +1,70 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button menu="main"></ion-menu-button>
+    </ion-buttons>
+    <ion-title>InfoVerne</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/tabs/notifications" aria-label="Avisos">
+        <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+        @if (notifications.unreadCount() > 0) {
+          <ion-badge color="tertiary" class="bell-badge">{{ notifications.unreadCount() }}</ion-badge>
+        }
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar color="primary">
+    <ion-searchbar placeholder="Buscar artículos" (ionInput)="onSearch($any($event))" [debounce]="250" animated="true"></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-container">
+    <div class="chips">
+      @for (cat of categories; track cat) {
+        <ion-chip [color]="category() === cat ? 'primary' : 'medium'" [outline]="category() !== cat" (click)="selectCategory(cat)">
+          <ion-label>{{ cat }}</ion-label>
+        </ion-chip>
+      }
+    </div>
+
+    <ion-grid>
+      <ion-row>
+        @if (loading()) {
+          @for (s of skeletons; track s) {
+            <ion-col size="12" sizeMd="6" sizeXl="4">
+              <ion-skeleton-text [animated]="true" class="sk-img"></ion-skeleton-text>
+              <ion-skeleton-text [animated]="true" style="width: 80%"></ion-skeleton-text>
+              <ion-skeleton-text [animated]="true" style="width: 60%"></ion-skeleton-text>
+            </ion-col>
+          }
+        } @else {
+          @for (article of visible(); track article.id; let i = $index) {
+            <!-- La primera noticia (sin filtros) ocupa todo el ancho como portada -->
+            <ion-col size="12" [sizeMd]="i === 0 && !search() && category() === 'Todas' ? '12' : '6'"
+              [sizeXl]="i === 0 && !search() && category() === 'Todas' ? '12' : '4'">
+              <app-article-card [article]="article" [saved]="articlesService.isSaved(article.id)"
+                [featured]="i === 0 && !search() && category() === 'Todas'" (toggleSave)="onToggleSave($event)"></app-article-card>
+            </ion-col>
+          } @empty {
+            <ion-col size="12">
+              <div class="empty-state">
+                <ion-icon name="search"></ion-icon>
+                <h2>Sin resultados</h2>
+                <p>Prueba con otra búsqueda o categoría.</p>
+              </div>
+            </ion-col>
+          }
+        }
+      </ion-row>
+    </ion-grid>
+  </div>
+
+  <ion-infinite-scroll (ionInfinite)="loadMore($any($event))" [disabled]="loading() || !hasMore()">
+    <ion-infinite-scroll-content loadingText="Cargando más noticias..." loadingSpinner="dots"></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+</ion-content>

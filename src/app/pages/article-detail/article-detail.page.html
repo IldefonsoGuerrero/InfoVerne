@@ -1,0 +1,80 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/home" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Artículo</ion-title>
+    <ion-buttons slot="end">
+      @if (article()) {
+        <ion-button (click)="toggleSave()" [color]="saved() ? 'favorito' : ''" aria-label="Guardar">
+          <ion-icon slot="icon-only" [name]="saved() ? 'bookmark' : 'bookmark-outline'"></ion-icon>
+        </ion-button>
+        <ion-button (click)="openMenu()" aria-label="Más opciones">
+          <ion-icon slot="icon-only" name="ellipsis-vertical"></ion-icon>
+        </ion-button>
+      }
+    </ion-buttons>
+    <ion-progress-bar [value]="progress()" color="tertiary"></ion-progress-bar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" [scrollEvents]="true" (ionScroll)="onScroll($any($event))">
+  @if (article(); as a) {
+    <article class="article">
+      <img class="hero" [src]="imageOf(a)" [alt]="a.title" (error)="onImgError($event)" />
+
+      <div class="body">
+        <ion-chip color="secondary"><ion-label>{{ a.category }}</ion-label></ion-chip>
+        <h1>{{ a.title }}</h1>
+        <p class="byline">
+          <strong>{{ a.author }}</strong> · {{ a.date | date: "d 'de' MMMM, y" }} · {{ a.readMinutes }} min de lectura
+        </p>
+        <p class="lead">{{ a.summary }}</p>
+        @for (p of a.content; track $index) {
+          <p>{{ p }}</p>
+        }
+      </div>
+
+      @if (related().length) {
+        <ion-list class="related">
+          <ion-list-header><ion-label>Te puede interesar</ion-label></ion-list-header>
+          @for (r of related(); track r.id) {
+            <ion-item-sliding #sliding>
+              <ion-item-options side="start">
+                <ion-item-option color="favorito" (click)="slidingSave(sliding, r)">
+                  <ion-icon slot="top" name="bookmark"></ion-icon>
+                  Guardar
+                </ion-item-option>
+              </ion-item-options>
+              <ion-item button detail (click)="open(r)">
+                <ion-label class="ion-text-wrap">
+                  <h3>{{ r.title }}</h3>
+                  <p>{{ r.author }} · {{ r.readMinutes }} min</p>
+                </ion-label>
+              </ion-item>
+              <ion-item-options side="end">
+                <ion-item-option color="secondary" (click)="share(r); sliding.close()">
+                  <ion-icon slot="top" name="share-social-outline"></ion-icon>
+                  Compartir
+                </ion-item-option>
+              </ion-item-options>
+            </ion-item-sliding>
+          }
+        </ion-list>
+        <p class="hint ion-text-center"><ion-note>Desliza un artículo para guardarlo o compartirlo</ion-note></p>
+      }
+    </article>
+
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+      <ion-fab-button [color]="saved() ? 'favorito' : 'primary'" (click)="toggleSave()" aria-label="Guardar artículo">
+        <ion-icon [name]="saved() ? 'bookmark' : 'bookmark-outline'"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
+  } @else {
+    <div class="empty-state">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <h2>Artículo no encontrado</h2>
+      <ion-button routerLink="/tabs/home">Volver a la portada</ion-button>
+    </div>
+  }
+</ion-content>

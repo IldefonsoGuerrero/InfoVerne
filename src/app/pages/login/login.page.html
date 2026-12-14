@@ -1,0 +1,55 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/profile" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Acceso</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="auth-wrap">
+    <div class="brand">
+      <h1>Info<span>Verne</span></h1>
+      <p>La revista digital de tu comunidad</p>
+    </div>
+
+    <ion-segment [value]="mode()" (ionChange)="onModeChange($any($event))">
+      <ion-segment-button value="login"><ion-label>Entrar</ion-label></ion-segment-button>
+      <ion-segment-button value="register"><ion-label>Registrarme</ion-label></ion-segment-button>
+    </ion-segment>
+
+    @if (mode() === 'login') {
+      <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate>
+        <ion-input type="email" label="Correo electrónico" labelPlacement="floating" fill="outline" formControlName="email" autocomplete="email"
+          errorText="Introduce un correo válido" [class.ion-touched]="loginForm.controls.email.touched"
+          [class.ion-invalid]="loginForm.controls.email.invalid"></ion-input>
+        <ion-input type="password" label="Contraseña" labelPlacement="floating" fill="outline" formControlName="password" autocomplete="current-password"
+          errorText="Mínimo 6 caracteres" [class.ion-touched]="loginForm.controls.password.touched"
+          [class.ion-invalid]="loginForm.controls.password.invalid">
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
+        <ion-button type="submit" expand="block" shape="round">Entrar</ion-button>
+        <p class="demo"><ion-note>Cuenta de prueba: lector&#64;infoverne.es / 123456</ion-note></p>
+      </form>
+    } @else {
+      <form [formGroup]="registerForm" (ngSubmit)="submitRegister()" novalidate>
+        <ion-input label="Nombre" labelPlacement="floating" fill="outline" formControlName="name" autocomplete="name"
+          errorText="Escribe al menos 2 caracteres" [class.ion-touched]="registerForm.controls.name.touched"
+          [class.ion-invalid]="registerForm.controls.name.invalid"></ion-input>
+        <ion-input type="email" label="Correo electrónico" labelPlacement="floating" fill="outline" formControlName="email" autocomplete="email"
+          errorText="Introduce un correo válido" [class.ion-touched]="registerForm.controls.email.touched"
+          [class.ion-invalid]="registerForm.controls.email.invalid"></ion-input>
+        <ion-input type="password" label="Contraseña" labelPlacement="floating" fill="outline" formControlName="password" autocomplete="new-password"
+          errorText="Mínimo 6 caracteres" [class.ion-touched]="registerForm.controls.password.touched"
+          [class.ion-invalid]="registerForm.controls.password.invalid">
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
+        <ion-input type="password" label="Repite la contraseña" labelPlacement="floating" fill="outline" formControlName="confirm"
+          errorText="Las contraseñas no coinciden" [class.ion-touched]="registerForm.controls.confirm.touched"
+          [class.ion-invalid]="registerForm.controls.confirm.invalid || (registerForm.hasError('mismatch') && registerForm.controls.confirm.touched)"></ion-input>
+        <ion-button type="submit" expand="block" shape="round">Crear cuenta</ion-button>
+      </form>
+    }
+  </div>
+</ion-content>

@@ -1,0 +1,111 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button menu="main"></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Mi perfil</ion-title>
+    @if (auth.isLogged()) {
+      <ion-buttons slot="end">
+        <ion-button (click)="openEdit()" aria-label="Editar perfil">
+          <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page-container narrow">
+    @if (auth.session(); as user) {
+      <section class="hero">
+        <ion-avatar class="big-avatar"><div class="avatar-initials">{{ user.name | initials }}</div></ion-avatar>
+        <h1>{{ user.name }}</h1>
+        <p class="email">{{ user.email }}</p>
+        @if (user.bio) { <p class="bio">{{ user.bio }}</p> }
+        <div class="stats">
+          <ion-chip color="favorito"><ion-icon name="bookmark"></ion-icon><ion-label>{{ articles.savedIds().length }} guardados</ion-label></ion-chip>
+          <ion-chip color="tertiary"><ion-icon name="notifications"></ion-icon><ion-label>{{ notifications.unreadCount() }} sin leer</ion-label></ion-chip>
+          @if (user.favoriteCategory) {
+            <ion-chip color="secondary" outline><ion-label>{{ user.favoriteCategory }}</ion-label></ion-chip>
+          }
+        </div>
+      </section>
+    } @else {
+      <div class="empty-state">
+        <ion-icon name="person-circle-outline"></ion-icon>
+        <h2>Únete a InfoVerne</h2>
+        <p>Inicia sesión para personalizar tu perfil y sincronizar tu lista de lectura.</p>
+        <ion-button routerLink="/login" shape="round">
+          <ion-icon slot="start" name="log-in-outline"></ion-icon>
+          Iniciar sesión o registrarme
+        </ion-button>
+      </div>
+    }
+
+    <ion-list [inset]="true">
+      <ion-list-header><ion-label>Preferencias</ion-label></ion-list-header>
+      <ion-item>
+        <ion-icon slot="start" name="moon-outline"></ion-icon>
+        <ion-toggle [checked]="settings.darkMode()" (ionChange)="onDarkChange($any($event))" justify="space-between">Modo oscuro</ion-toggle>
+      </ion-item>
+      <ion-item>
+        <ion-icon slot="start" name="notifications-outline"></ion-icon>
+        <ion-toggle [checked]="settings.pushNotifications()" (ionChange)="onPushChange($any($event))" justify="space-between">Avisos push</ion-toggle>
+      </ion-item>
+    </ion-list>
+
+    <ion-list [inset]="true">
+    <ion-accordion-group>
+      <ion-accordion value="about">
+        <ion-item slot="header"><ion-icon slot="start" name="information-circle-outline"></ion-icon><ion-label>Acerca de InfoVerne</ion-label></ion-item>
+        <div class="ion-padding" slot="content">
+          InfoVerne es la revista digital y blog comunitario del IES Julio Verne. Aplicación híbrida desarrollada con Ionic y Angular.
+        </div>
+      </ion-accordion>
+      <ion-accordion value="help">
+        <ion-item slot="header"><ion-icon slot="start" name="help-circle-outline"></ion-icon><ion-label>Ayuda rápida</ion-label></ion-item>
+        <div class="ion-padding" slot="content">
+          Guarda un artículo con el marcador, desliza los elementos de las listas para ver más acciones y revisa tus avisos en la pestaña correspondiente.
+        </div>
+      </ion-accordion>
+    </ion-accordion-group>
+    </ion-list>
+
+    @if (auth.isLogged()) {
+      <div class="ion-padding">
+        <ion-button expand="block" fill="outline" color="danger" shape="round" (click)="logout()">
+          <ion-icon slot="start" name="log-out-outline"></ion-icon>
+          Cerrar sesión
+        </ion-button>
+      </div>
+    }
+  </div>
+
+  <!-- Modal: editar perfil -->
+  <ion-modal [isOpen]="editing()" (didDismiss)="editing.set(false)" [breakpoints]="[0, 0.75, 1]" [initialBreakpoint]="0.75">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-buttons slot="start"><ion-button (click)="editing.set(false)">Cancelar</ion-button></ion-buttons>
+          <ion-title>Editar perfil</ion-title>
+          <ion-buttons slot="end"><ion-button strong="true" (click)="save()">Guardar</ion-button></ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <ion-input label="Nombre" labelPlacement="floating" fill="outline" formControlName="name" class="field"
+            [errorText]="'Escribe al menos 2 caracteres'" [class.ion-invalid]="form.controls.name.invalid && form.controls.name.touched"
+            [class.ion-touched]="form.controls.name.touched"></ion-input>
+          <ion-textarea label="Sobre ti" labelPlacement="floating" fill="outline" formControlName="bio" class="field" [rows]="3"
+            [counter]="true" maxlength="160"></ion-textarea>
+          <ion-select label="Categoría favorita" labelPlacement="floating" fill="outline" formControlName="favoriteCategory" class="field" interface="popover">
+            <ion-select-option value="">Sin preferencia</ion-select-option>
+            @for (c of categories; track c) {
+              <ion-select-option [value]="c">{{ c }}</ion-select-option>
+            }
+          </ion-select>
+        </form>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>
