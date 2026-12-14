@@ -1,0 +1,12 @@
+node_modules/
+/www
+/dist
+/.angular
+/.ionic
+/out-tsc
+/platforms
+/plugins
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
